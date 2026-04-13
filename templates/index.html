@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamSeat — Seating Arrangement System</title>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        :root {
+            --ink:       #0a0e1a;
+            --ink-800:   #111827;
+            --ink-700:   #1f2937;
+            --ink-600:   #374151;
+            --ink-500:   #6b7280;
+            --ink-400:   #9ca3af;
+            --ink-300:   #d1d5db;
+            --ink-200:   #e5e7eb;
+            --ink-100:   #f3f4f6;
+            --ink-50:    #f9fafb;
+            --white:     #ffffff;
+
+            --accent:    #1d4ed8;
+            --accent-dk: #1e3a8a;
+            --accent-lt: #eff6ff;
+            --accent-glow: rgba(29,78,216,0.15);
+
+            --emerald:   #10b981;
+            --emerald-lt:#d1fae5;
+            --rose:      #f43f5e;
+            --rose-lt:   #ffe4e6;
+            --amber:     #f59e0b;
+            --amber-lt:  #fef3c7;
+
+            --sidebar-w: 256px;
+            --topbar-h:  60px;
+            --radius:    14px;
+            --radius-sm: 9px;
+            --radius-xs: 6px;
+            --shadow-xs: 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-sm: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow:    0 4px 20px rgba(0,0,0,0.08);
+            --shadow-lg: 0 12px 40px rgba(0,0,0,0.12);
+            --transition: 0.18s cubic-bezier(0.4,0,0.2,1);
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--ink-50);
+            color: var(--ink-700);
+            min-height: 100vh;
+            display: flex;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* ====== SIDEBAR ====== */
+        #sidebar {
+            width: var(--sidebar-w);
+            background: linear-gradient(180deg, #0d1b3e 0%, #1a2f6b 100%);
+            min-height: 100vh;
+            position: fixed;
+            left: 0; top: 0;
+            display: flex;
+            flex-direction: column;
+            z-index: 200;
+            transition: transform var(--transition);
+        }
+
+        .sidebar-brand {
+            padding: 28px 22px 22px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .brand-mark {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 4px;
+        }
+
+        .brand-icon {
+            width: 34px; height: 34px;
+            background: var(--accent);
+            border-radius: 9px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .brand-icon svg { color: white; }
+
+        .brand-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--white);
+            letter-spacing: 0.3px;
+        }
+
+        .brand-sub {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            margin-left: 44px;
+        }
+
+        .sidebar-nav {
+            flex: 1;
+            padding: 18px 12px;
+            overflow-y: auto;
+        }
+
+        .nav-section-label {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 9px;
+            font-weight: 500;
+            color: rgba(255,255,255,0.2);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            padding: 6px 10px 8px;
+        }
+
+        .nav-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: var(--radius-sm);
+            color: rgba(255,255,255,0.55);
+            font-size: 13.5px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all var(--transition);
+            margin-bottom: 2px;
+            border: none;
+            background: none;
+            width: 100%;
+            text-align: left;
+            position: relative;
+        }
+
+        .nav-item:hover {
+            background: rgba(255,255,255,0.05);
+            color: rgba(255,255,255,0.85);
+        }
+
+        .nav-item.active {
+            background: rgba(255,255,255,0.15);
+            color: var(--white);
+            border: none;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+
+        .nav-item .nav-icon {
+            width: 17px; height: 17px;
+            flex-shrink: 0;
+            opacity: 0.7;
+        }
+
+        .nav-item.active .nav-icon { opacity: 1; }
+
+        .nav-badge {
+            margin-left: auto;
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            background: rgba(255,255,255,0.12);
+            color: rgba(255,255,255,0.6);
+            padding: 2px 7px;
+            border-radius: 20px;
+        }
+
+        .nav-item.active .nav-badge {
+            background: rgba(255,255,255,0.2);
+            color: white;
+        }
+
+        .sidebar-footer {
+            padding: 14px 16px;
+            border-top: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .sidebar-footer-inner {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            background: rgba(255,255,255,0.04);
+            border-radius: var(--radius-sm);
+        }
+
+        .footer-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+            background: var(--emerald);
+            flex-shrink: 0;
+            box-shadow: 0 0 6px var(--emerald);
+        }
+
+        .footer-text {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.25);
+        }
+
+        /* ====== MAIN ====== */
+        #main {
+            margin-left: var(--sidebar-w);
+            flex: 1;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ====== TOPBAR ====== */
+        .topbar {
+            background: var(--white);
+            border-bottom: 1px solid var(--ink-200);
+            padding: 0 28px;
+            height: var(--topbar-h);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            gap: 16px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        #hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 6px;
+            border-radius: var(--radius-xs);
+            color: var(--ink-500);
+            transition: background var(--transition);
+        }
+
+        #hamburger:hover { background: var(--ink-100); }
+
+        .topbar-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .breadcrumb-root {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 11px;
+            color: var(--ink-400);
+            font-weight: 400;
+        }
+
+        .breadcrumb-sep {
+            color: var(--ink-300);
+            font-size: 13px;
+        }
+
+        .breadcrumb-current {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink-800);
+        }
+
+        .breadcrumb-current span { color: var(--accent); }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .search-field {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--ink-50);
+            border: 1.5px solid var(--ink-200);
+            border-radius: var(--radius-sm);
+            padding: 7px 12px;
+            transition: all var(--transition);
+        }
+
+        .search-field:focus-within {
+            border-color: var(--accent);
+            background: var(--white);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .search-field svg { color: var(--ink-400); flex-shrink: 0; }
+
+        .search-field input {
+            border: none;
+            outline: none;
+            background: transparent;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            color: var(--ink-800);
+            width: 180px;
+        }
+
+        .search-field input::placeholder { color: var(--ink-400); }
+
+        /* ====== CONTENT ====== */
+        .content {
+            padding: 28px;
+            flex: 1;
+        }
+
+        /* ====== SECTIONS ====== */
+        .section { display: none; }
+
+        .section.active {
+            display: block;
+            animation: sectionIn 0.22s ease;
+        }
+
+        @keyframes sectionIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ====== STATS STRIP ====== */
+        .stats-strip {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .stat-tile {
+            background: var(--white);
+            border: 1px solid var(--ink-200);
+            border-radius: var(--radius);
+            padding: 18px 20px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: var(--shadow-xs);
+            transition: box-shadow var(--transition), transform var(--transition);
+        }
+
+        .stat-tile:hover {
+            box-shadow: var(--shadow-sm);
+            transform: translateY(-1px);
+        }
+
+        .stat-icon-wrap {
+            width: 42px; height: 42px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon-wrap.blue  { background: #dbeafe; color: #1d4ed8; }
+        .stat-icon-wrap.green { background: var(--emerald-lt); color: var(--emerald); }
+        .stat-icon-wrap.amber { background: #fef3c7; color: #d97706; }
+
+        .stat-val {
+            font-size: 26px;
+            font-weight: 800;
+            color: var(--ink-800);
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+        }
+        .stat-lbl {
+            font-size: 11.5px;
+            color: var(--ink-400);
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        /* ====== CARD ====== */
+        .card {
+            background: var(--white);
+            border: 1px solid var(--ink-200);
+            border-radius: var(--radius);
+            padding: 22px;
+            margin-bottom: 18px;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .card-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--ink-800);
+        }
+
+        .card-subtitle {
+            font-size: 12px;
+            color: var(--ink-400);
+            margin-top: 1px;
+        }
+
+        /* ====== FORM ====== */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+            gap: 14px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .form-group label {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10.5px;
+            font-weight: 500;
+            color: var(--ink-500);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+        }
+
+        .form-group input,
+        .form-group select {
+            padding: 9px 12px;
+            border: 1.5px solid var(--ink-200);
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13.5px;
+            color: var(--ink-800);
+            background: var(--white);
+            outline: none;
+            transition: all var(--transition);
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px var(--accent-glow);
+        }
+
+        .form-group input::placeholder { color: var(--ink-300); }
+
+        .form-group.has-error input { border-color: var(--rose); }
+        .form-group.has-error input:focus { box-shadow: 0 0 0 3px rgba(244,63,94,0.12); }
+
+        .hint {
+            font-size: 11px;
+            color: var(--rose);
+            display: none;
+        }
+
+        .form-group.has-error .hint { display: block; }
+
+        /* ====== BUTTONS ====== */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 16px;
+            border-radius: var(--radius-sm);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            border: none;
+            transition: all var(--transition);
+            white-space: nowrap;
+            letter-spacing: 0.1px;
+        }
+
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none !important; }
+
+        .btn-primary {
+            background: var(--accent);
+            color: var(--white);
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-dk);
+            box-shadow: 0 4px 16px rgba(29,78,216,0.3);
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background: var(--ink-100);
+            color: var(--ink-600);
+            border: 1px solid var(--ink-200);
+        }
+        .btn-secondary:hover:not(:disabled) { background: var(--ink-200); }
+
+        .btn-danger {
+            background: var(--rose-lt);
+            color: var(--rose);
+            border: 1px solid #fecdd3;
+        }
+        .btn-danger:hover:not(:disabled) {
+            background: var(--rose);
+            color: white;
+            border-color: var(--rose);
+        }
+
+        .btn-success {
+            background: var(--emerald-lt);
+            color: var(--emerald);
+            border: 1px solid #a7f3d0;
+        }
+        .btn-success:hover:not(:disabled) {
+            background: var(--emerald);
+            color: white;
+            border-color: var(--emerald);
+        }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--accent);
+            border: 1.5px solid var(--accent);
+        }
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--accent-lt);
+        }
+
+        .btn-sm { padding: 6px 11px; font-size: 12px; }
+
+        .btn-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        /* ====== DIVIDER ====== */
+        .divider {
+            height: 1px;
+            background: var(--ink-100);
+            margin: 18px 0;
+        }
+
+        /* ====== TOGGLE ====== */
+        .toggle-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            border-radius: var(--radius-sm);
+            background: var(--ink-50);
+            border: 1px solid var(--ink-100);
+            margin-bottom: 8px;
+            transition: background var(--transition);
+        }
+
+        .toggle-row:has(input:checked) {
+            background: var(--accent-lt);
+            border-color: rgba(79,110,247,0.2);
+        }
+
+        .toggle-row label {
+            font-size: 13px;
+            color: var(--ink-600);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .toggle-switch {
+            position: relative;
+            display: inline-block;
+            width: 36px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .toggle-switch input { opacity: 0; width: 0; height: 0; }
+
+        .toggle-track {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background: var(--ink-300);
+            border-radius: 20px;
+            transition: background var(--transition);
+        }
+
+        .toggle-track::after {
+            content: '';
+            position: absolute;
+            left: 3px; top: 3px;
+            width: 14px; height: 14px;
+            border-radius: 50%;
+            background: white;
+            transition: transform var(--transition);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+
+        .toggle-switch input:checked + .toggle-track {
+            background: var(--accent);
+        }
+
+        .toggle-switch input:checked + .toggle-track::after {
+            transform: translateX(16px);
+        }
+
+        /* ====== TABLE ====== */
+        .table-wrap {
+            overflow-x: auto;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--ink-200);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13.5px;
+        }
+
+        thead {
+            background: var(--ink-50);
+            border-bottom: 1px solid var(--ink-200);
+        }
+
+        thead th {
+            padding: 10px 14px;
+            text-align: left;
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--ink-400);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            white-space: nowrap;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid var(--ink-100);
+            transition: background var(--transition);
+        }
+
+        tbody tr:last-child { border-bottom: none; }
+        tbody tr:hover { background: var(--ink-50); }
+
+        tbody td {
+            padding: 11px 14px;
+            color: var(--ink-700);
+            vertical-align: middle;
+        }
+
+        /* ====== BADGE ====== */
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 3px 9px;
+            border-radius: 20px;
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-blue  { background: var(--accent-lt); color: var(--accent-dk); }
+        .badge-green { background: var(--emerald-lt); color: #047857; }
+        .badge-gray  { background: var(--ink-100); color: var(--ink-500); }
+
+        /* ====== EMPTY STATE ====== */
+        .empty-state {
+            padding: 48px 20px;
+            text-align: center;
+        }
+
+        .empty-state-icon {
+            width: 52px; height: 52px;
+            background: var(--ink-100);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            color: var(--ink-300);
+        }
+
+        .empty-state h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--ink-600);
+            margin-bottom: 4px;
+        }
+
+        .empty-state p {
+            font-size: 12.5px;
+            color: var(--ink-400);
+        }
+
+        /* ====== UPLOAD ZONE ====== */
+        .upload-zone {
+            border: 2px dashed var(--ink-200);
+            border-radius: var(--radius);
+            padding: 32px 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all var(--transition);
+            background: var(--ink-50);
+        }
+
+        .upload-zone:hover {
+            border-color: var(--accent);
+            background: var(--accent-lt);
+        }
+
+        .upload-zone input[type="file"] { display: none; }
+
+        .upload-icon {
+            width: 44px; height: 44px;
+            background: var(--white);
+            border: 1.5px solid var(--ink-200);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 12px;
+            color: var(--accent);
+            box-shadow: var(--shadow-xs);
+        }
+
+        .upload-zone:hover .upload-icon {
+            border-color: var(--accent);
+            box-shadow: 0 4px 12px var(--accent-glow);
+        }
+
+        .upload-zone h4 {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: var(--ink-700);
+            margin-bottom: 4px;
+        }
+
+        .upload-zone p {
+            font-size: 12px;
+            color: var(--ink-400);
+        }
+
+        .upload-hint {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            margin-top: 10px;
+            padding: 4px 10px;
+            background: var(--white);
+            border: 1px solid var(--ink-200);
+            border-radius: 20px;
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            color: var(--ink-400);
+        }
+
+        .upload-status {
+            margin-top: 10px;
+            font-size: 13px;
+            color: var(--accent);
+            font-weight: 500;
+            display: none;
+        }
+
+        /* ====== PROGRESS BAR ====== */
+        .progress-bar-wrap {
+            height: 3px;
+            background: var(--ink-100);
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: var(--accent);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* ====== SEATING RESULT ====== */
+        .seating-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .hall-card {
+            background: var(--white);
+            border: 1px solid var(--ink-200);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-xs);
+        }
+
+        .hall-card-header {
+            background: #0d1b3e;
+            padding: 13px 18px;
+            display: flex;
+            align-items: center;
+            gap: 9px;
+        }
+
+        .hall-card-header-icon {
+            width: 28px; height: 28px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 7px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            flex-shrink: 0;
+        }
+
+        .hall-card-title {
+            font-size: 13px;
+            font-weight: 700;
+            color: white;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .hall-card-meta {
+            margin-left: auto;
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            color: rgba(255,255,255,0.4);
+        }
+
+        .hall-card-body { padding: 14px; }
+
+        .row-block { margin-bottom: 12px; }
+
+        .row-label {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 9.5px;
+            font-weight: 500;
+            color: var(--ink-400);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .row-label::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--ink-100);
+        }
+
+        .bench-list { display: flex; flex-direction: column; gap: 4px; }
+
+        .bench-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 7px 10px;
+            background: var(--ink-50);
+            border-radius: var(--radius-xs);
+            border-left: 2.5px solid var(--accent);
+            font-size: 12px;
+            transition: background var(--transition);
+        }
+
+        .bench-item:hover { background: var(--accent-lt); }
+
+        .bench-item.empty {
+            border-left-color: var(--ink-200);
+            opacity: 0.6;
+        }
+
+        /* ====== BENCH MATRIX (hall config) ====== */
+        .bench-matrix {
+            border-collapse: separate;
+            border-spacing: 6px;
+        }
+
+        .bench-matrix th {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 700;
+            color: var(--ink-500);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 4px 8px;
+            background: none;
+            border: none;
+        }
+
+        .bench-matrix th.row-header {
+            text-align: right;
+            padding-right: 10px;
+            color: var(--ink-400);
+        }
+
+        .bench-cell {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            padding: 7px 10px;
+            border-radius: var(--radius-xs);
+            border: 2px solid var(--accent);
+            background: var(--accent-lt);
+            cursor: pointer;
+            transition: all var(--transition);
+            user-select: none;
+            min-width: 64px;
+        }
+
+        .bench-cell:hover {
+            transform: scale(1.06);
+            box-shadow: 0 2px 8px var(--accent-glow);
+        }
+
+        .bench-cell.unchecked {
+            border-color: var(--ink-200);
+            background: var(--ink-100);
+        }
+
+        .bench-cell.unchecked:hover {
+            border-color: var(--ink-300);
+            background: var(--ink-200);
+            box-shadow: none;
+            transform: scale(1.03);
+        }
+
+        .bench-cell input[type="checkbox"] {
+            width: 13px; height: 13px;
+            accent-color: var(--accent);
+            cursor: pointer;
+            flex-shrink: 0;
+            pointer-events: none;
+        }
+
+        .bench-cell-label {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--accent-dk);
+            pointer-events: none;
+        }
+
+        .bench-cell.unchecked .bench-cell-label {
+            color: var(--ink-400);
+        }
+
+        /* ====== MISSING BENCH POSITION ====== */
+        .bench-item.missing {
+            border-left-color: var(--ink-200);
+            background: var(--ink-100);
+            opacity: 0.4;
+            cursor: default;
+        }
+
+        .bench-item.missing:hover {
+            background: var(--ink-100);
+        }
+
+        .bench-item.missing .bench-num {
+            color: var(--ink-300);
+        }
+
+        .bench-num {
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10px;
+            font-weight: 500;
+            color: var(--accent);
+            min-width: 20px;
+            padding-top: 1px;
+        }
+
+        .bench-item.empty .bench-num { color: var(--ink-400); }
+
+        .bench-students { color: var(--ink-600); line-height: 1.6; flex: 1; }
+
+        .student-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            background: var(--accent-lt);
+            color: var(--accent-dk);
+            border-radius: 4px;
+            padding: 1px 7px;
+            font-family: 'DM Mono', 'Courier New', monospace;
+            font-size: 10.5px;
+            font-weight: 500;
+            margin: 1px 2px;
+        }
+
+        .student-chip-exam {
+            opacity: 0.55;
+            font-weight: 400;
+        }
+
+        /* ====== SEATING SUMMARY ====== */
+        .seating-summary {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 14px 18px;
+            background: var(--ink-50);
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--ink-200);
+            margin-bottom: 16px;
+        }
+
+        .summary-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12.5px;
+            color: var(--ink-600);
+        }
+
+        .summary-dot {
+            width: 7px; height: 7px;
+            border-radius: 50%;
+        }
+
+        /* ====== EMPTY SEATING STATE ====== */
+        .seating-empty {
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .seating-empty-graphic {
+            width: 64px; height: 64px;
+            background: linear-gradient(135deg, var(--accent-lt), var(--ink-100));
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 16px;
+            color: var(--accent);
+        }
+
+        .seating-empty h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink-700);
+            margin-bottom: 6px;
+        }
+
+        .seating-empty p {
+            font-size: 13px;
+            color: var(--ink-400);
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        /* ====== MODAL ====== */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(10,14,26,0.5);
+            backdrop-filter: blur(4px);
+            z-index: 999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        .modal-overlay.show {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .modal {
+            background: var(--white);
+            border-radius: var(--radius);
+            padding: 28px;
+            max-width: 400px;
+            width: 100%;
+            box-shadow: var(--shadow-lg);
+            transform: translateY(16px) scale(0.97);
+            transition: transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
+        }
+
+        .modal-overlay.show .modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+
+        .modal-icon.danger { background: var(--rose-lt); color: var(--rose); }
+
+        .modal h3 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--ink-800);
+            margin-bottom: 6px;
+        }
+
+        .modal p {
+            font-size: 13px;
+            color: var(--ink-500);
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+
+        /* ====== TOAST ====== */
+        #toastStack {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        .toast {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            background: var(--ink);
+            color: white;
+            font-size: 13px;
+            font-weight: 500;
+            box-shadow: var(--shadow-lg);
+            pointer-events: all;
+            animation: toastIn 0.28s cubic-bezier(0.34,1.56,0.64,1);
+            max-width: 340px;
+            border-left: 3px solid transparent;
+        }
+
+        .toast.success { border-left-color: var(--emerald); }
+        .toast.error   { border-left-color: var(--rose); }
+        .toast.warning { border-left-color: var(--amber); }
+
+        .toast-icon {
+            width: 20px; height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            font-size: 11px;
+        }
+
+        .toast.success .toast-icon { background: rgba(16,185,129,0.2); color: var(--emerald); }
+        .toast.error   .toast-icon { background: rgba(244,63,94,0.2); color: var(--rose); }
+        .toast.warning .toast-icon { background: rgba(245,158,11,0.2); color: var(--amber); }
+
+        .toast-msg { flex: 1; }
+
+        .toast-close {
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.4);
+            cursor: pointer;
+            padding: 2px;
+            font-size: 14px;
+            line-height: 1;
+            transition: color var(--transition);
+        }
+
+        .toast-close:hover { color: white; }
+
+        .toast.leaving {
+            animation: toastOut 0.22s ease forwards;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateX(20px) scale(0.94); }
+            to   { opacity: 1; transform: translateX(0) scale(1); }
+        }
+
+        @keyframes toastOut {
+            from { opacity: 1; transform: translateX(0); max-height: 60px; }
+            to   { opacity: 0; transform: translateX(20px); max-height: 0; padding: 0; margin: 0; }
+        }
+
+        /* ====== SPINNER ====== */
+        .spinner {
+            width: 15px; height: 15px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* ====== SKELETON ====== */
+        .skeleton {
+            background: linear-gradient(90deg, var(--ink-100) 25%, var(--ink-50) 50%, var(--ink-100) 75%);
+            background-size: 200% 100%;
+            animation: shimmer 1.5s infinite;
+            border-radius: var(--radius-xs);
+        }
+
+        @keyframes shimmer {
+            0%   { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .skeleton-row {
+            display: flex;
+            gap: 12px;
+            padding: 12px 14px;
+            border-bottom: 1px solid var(--ink-100);
+        }
+
+        /* ====== OVERLAY ====== */
+        #overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.45);
+            z-index: 150;
+        }
+
+        /* ====== MOBILE ====== */
+        @media (max-width: 768px) {
+            #sidebar { transform: translateX(-100%); }
+            #sidebar.open { transform: translateX(0); }
+            #overlay.show { display: block; }
+            #main { margin-left: 0; }
+            #hamburger { display: flex; }
+            .content { padding: 18px 14px; }
+            .topbar { padding: 0 14px; }
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .stats-strip { grid-template-columns: 1fr; }
+            .search-field input { width: 130px; }
+            .topbar-right .search-field { display: none; }
+        }
+
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .btn-row { flex-direction: column; }
+            .seating-grid { grid-template-columns: 1fr; }
+            .stats-strip { grid-template-columns: 1fr 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div id="overlay" onclick="closeSidebar()"></div>
+
+<!-- CONFIRM MODAL -->
+<!-- EXAM INFO MODAL (shown before PDF generation) -->
+<div class="modal-overlay" id="examInfoModal">
+    <div class="modal" style="max-width:400px;">
+        <div class="modal-icon" style="background:var(--accent-lt);color:var(--accent);">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+        </div>
+        <h3>Exam Details for PDF</h3>
+        <p style="margin-bottom:16px;font-size:13px;color:var(--ink-500);">Enter the exam date and session before generating the PDF.</p>
+        <div class="form-group" style="text-align:left;">
+            <label>Exam Date</label>
+            <input type="date" id="examDate" style="width:100%;">
+        </div>
+        <div class="form-group" style="text-align:left;margin-top:12px;">
+            <label>Session</label>
+            <div style="display:flex;gap:10px;margin-top:6px;">
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:500;">
+                    <input type="radio" name="examSession" value="FN" checked> Forenoon (FN)
+                </label>
+                <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;font-weight:500;">
+                    <input type="radio" name="examSession" value="AN"> Afternoon (AN)
+                </label>
+            </div>
+        </div>
+        <div class="form-group" style="text-align:left;margin-top:12px;">
+            <label>Exam Time <span style="font-size:11px;color:var(--ink-400);">(optional)</span></label>
+            <input type="time" id="examTime" style="width:100%;">
+        </div>
+        <div class="modal-actions" style="margin-top:20px;">
+            <button class="btn btn-secondary" onclick="closeExamInfoModal()">Cancel</button>
+            <button class="btn btn-primary" onclick="confirmGeneratePDF()">
+                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                Generate PDF
+            </button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="confirmModal">
+    <div class="modal">
+        <div class="modal-icon danger" id="confirmIcon">
+            <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+        </div>
+        <h3 id="confirmTitle">Are you sure?</h3>
+        <p id="confirmMessage">This action cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="closeConfirm()">Cancel</button>
+            <button class="btn btn-danger" id="confirmOkBtn" onclick="confirmOk()">Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- SIDEBAR -->
+<nav id="sidebar">
+    <div class="sidebar-brand">
+        <div class="brand-mark">
+            <div class="brand-icon">
+                <svg width="17" height="17" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+            </div>
+            <span class="brand-name">ExamSeat</span>
+        </div>
+        <div class="brand-sub">Seating Management</div>
+    </div>
+
+    <div class="sidebar-nav">
+        <div class="nav-section-label">Navigation</div>
+
+        <button class="nav-item active" onclick="showSection('students', this)">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+            Students
+            <span class="nav-badge" id="navBadgeStudents">0</span>
+        </button>
+
+        <button class="nav-item" onclick="showSection('halls', this)">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+            Halls
+            <span class="nav-badge" id="navBadgeHalls">0</span>
+        </button>
+
+        <button class="nav-item" onclick="showSection('seating', this)">
+            <svg class="nav-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+            Seating
+        </button>
+    </div>
+
+    <div class="sidebar-footer">
+        <div class="sidebar-footer-inner">
+            <div class="footer-dot"></div>
+            <span class="footer-text">ExamSeat v2.0 · Active</span>
+        </div>
+    </div>
+</nav>
+
+<!-- MAIN -->
+<div id="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+        <div class="topbar-left">
+            <button id="hamburger" onclick="toggleSidebar()">
+                <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <div class="topbar-breadcrumb">
+                <span class="breadcrumb-root">ExamSeat</span>
+                <span class="breadcrumb-sep">/</span>
+                <div class="breadcrumb-current" id="topbarTitle">Students <span>Management</span></div>
+            </div>
+        </div>
+        <div class="topbar-right">
+            <div class="search-field">
+                <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+                <input type="text" id="globalSearch" placeholder="Search students…" oninput="searchStudents()">
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+        <!-- ===== STUDENTS SECTION ===== -->
+        <div class="section active" id="section-students">
+
+            <div class="stats-strip">
+                <div class="stat-tile">
+                    <div class="stat-icon-wrap blue">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-val" id="statTotal">0</div>
+                        <div class="stat-lbl">Total Students</div>
+                    </div>
+                </div>
+                <div class="stat-tile">
+                    <div class="stat-icon-wrap green">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-val" id="statExams">0</div>
+                        <div class="stat-lbl">Exam Groups</div>
+                    </div>
+                </div>
+                <div class="stat-tile">
+                    <div class="stat-icon-wrap amber">
+                        <svg width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                    </div>
+                    <div class="stat-info">
+                        <div class="stat-val" id="statDepts">0</div>
+                        <div class="stat-lbl">Departments</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Add/Edit Student -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-title" id="formTitle">Add New Student</div>
+                        <div class="card-subtitle">Fill in the fields below to register a student</div>
+                    </div>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group" id="fg-roll">
+                        <label>Roll Number</label>
+                        <input type="text" id="roll" placeholder="e.g. CS001">
+                        <span class="hint">Roll number is required</span>
+                    </div>
+                    <div class="form-group" id="fg-name">
+                        <label>Full Name</label>
+                        <input type="text" id="name" placeholder="e.g. Arjun Menon">
+                        <span class="hint">Name is required</span>
+                    </div>
+                    <div class="form-group">
+                        <label>Department</label>
+                        <input type="text" id="dept" placeholder="e.g. Computer Science">
+                    </div>
+                    <div class="form-group">
+                        <label>Exam</label>
+                        <input type="text" id="exam" placeholder="e.g. Mathematics">
+                    </div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn btn-primary" id="addBtn" onclick="addStudent()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        Add Student
+                    </button>
+                    <button class="btn btn-success" id="saveBtn" style="display:none;" onclick="saveStudent()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        Save Changes
+                    </button>
+                    <button class="btn btn-secondary" id="cancelBtn" style="display:none;" onclick="cancelEdit()">Cancel</button>
+                    <button class="btn btn-danger" onclick="askDeleteAll('students')">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                        Delete All
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-title">Bulk Upload via Excel</div>
+                        <div class="card-subtitle">Import multiple students at once</div>
+                    </div>
+                </div>
+                <div class="upload-zone" onclick="document.getElementById('excelFile').click()">
+                    <div class="upload-icon">
+                        <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    </div>
+                    <h4>Drop your file here or click to browse</h4>
+                    <p>Supported format: .xlsx spreadsheet</p>
+                    <div class="upload-hint">
+                        <svg width="10" height="10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Columns: Roll · Name · Department · Exam
+                    </div>
+                    <input type="file" id="excelFile" accept=".xlsx" onchange="loadExcel()">
+                </div>
+                <div class="progress-bar-wrap" id="uploadProgress">
+                    <div class="progress-bar" id="uploadProgressBar"></div>
+                </div>
+                <div class="upload-status" id="uploadFileName"></div>
+            </div>
+
+            <!-- Student Table -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-title">Student Register</div>
+                    </div>
+                    <div class="search-field">
+                        <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0"/></svg>
+                        <input type="text" id="studentSearch" placeholder="Filter list…" oninput="filterTable()">
+                    </div>
+                </div>
+                <div class="table-wrap">
+                    <table id="studentsTable">
+                        <thead>
+                            <tr>
+                                <th>Roll</th>
+                                <th>Name</th>
+                                <th>Department</th>
+                                <th>Exam</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTbody">
+                            <tr class="skeleton-row-tr"><td colspan="5">
+                                <div class="skeleton-row">
+                                    <div class="skeleton" style="width:70px;height:20px;"></div>
+                                    <div class="skeleton" style="width:120px;height:20px;"></div>
+                                    <div class="skeleton" style="width:100px;height:20px;"></div>
+                                    <div class="skeleton" style="width:90px;height:20px;"></div>
+                                    <div class="skeleton" style="width:60px;height:20px;margin-left:auto"></div>
+                                </div>
+                            </td></tr>
+                        </tbody>
+                    </table>
+                    <div id="noStudentData" class="empty-state" style="display:none;">
+                        <div class="empty-state-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/></svg>
+                        </div>
+                        <h4>No students yet</h4>
+                        <p>Add a student above or upload an Excel file</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== HALLS SECTION ===== -->
+        <div class="section" id="section-halls">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-title">Configure Hall</div>
+                        <div class="card-subtitle">Enter hall name, columns and rows — then tick which positions have a bench</div>
+                    </div>
+                </div>
+
+                <!-- Step 1: Hall name + columns + rows -->
+                <div class="form-grid" style="grid-template-columns:1fr 1fr 1fr;">
+                    <div class="form-group">
+                        <label>Hall Name</label>
+                        <input type="text" id="hallName" placeholder="e.g. Hall A">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Columns</label>
+                        <input type="number" id="numColumns" min="1" placeholder="e.g. 4" oninput="generateBenchMatrix()">
+                    </div>
+                    <div class="form-group">
+                        <label>Number of Rows</label>
+                        <input type="number" id="numRows" min="1" placeholder="e.g. 3" oninput="generateBenchMatrix()">
+                    </div>
+                </div>
+
+                <!-- Matrix grid -->
+                <div id="benchGridSection" style="display:none;">
+                    <div class="divider"></div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;">
+                        <div>
+                            <div style="font-size:13px;font-weight:700;color:var(--ink-800);">Hall Layout — Tick bench positions</div>
+                            <div style="font-size:11.5px;color:var(--ink-400);margin-top:2px;">
+                                ✓ = bench exists &nbsp;·&nbsp; uncheck = no bench at this position
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:8px;">
+                            <button class="btn btn-sm btn-secondary" onclick="checkAllBenches()">Check All</button>
+                            <button class="btn btn-sm btn-secondary" onclick="uncheckAllBenches()">Uncheck All</button>
+                        </div>
+                    </div>
+
+                    <!-- Matrix table -->
+                    <div style="overflow-x:auto;">
+                        <div id="benchMatrix"></div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div style="display:flex;gap:16px;margin-top:12px;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-500);">
+                            <div style="width:18px;height:18px;border-radius:4px;background:var(--accent);border:2px solid var(--accent);"></div>
+                            Bench exists
+                        </div>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-500);">
+                            <div style="width:18px;height:18px;border-radius:4px;background:var(--ink-100);border:2px solid var(--ink-200);"></div>
+                            No bench (missing)
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-row" style="margin-top:18px;">
+                    <button class="btn btn-primary" onclick="addHall()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+                        Add Hall
+                    </button>
+                    <button class="btn btn-success" onclick="updateHall()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                        Update Hall
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetHallForm()">Reset</button>
+                    <button class="btn btn-danger" onclick="askDeleteAll('halls')">Delete All</button>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title">Configured Halls</div>
+                </div>
+                <div class="table-wrap">
+                    <table id="hallsTable">
+                        <thead>
+                            <tr>
+                                <th>Hall Name</th>
+                                <th>Columns</th>
+                                <th>Benches / Column</th>
+                                <th>Total Benches</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    <div id="noHallData" class="empty-state" style="display:none;">
+                        <div class="empty-state-icon">
+                            <svg width="24" height="24" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                        </div>
+                        <h4>No halls yet</h4>
+                        <p>Configure your first exam hall above</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ===== SEATING SECTION ===== -->
+        <div class="section" id="section-seating">
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-title-group">
+                        <div class="card-title">Arrangement Settings</div>
+                        <div class="card-subtitle">Configure seating rules before generating</div>
+                    </div>
+                </div>
+
+                <div class="form-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));">
+                    <div class="form-group">
+                        <label>Seats per Bench</label>
+                        <input type="number" id="defaultSeats" value="2" min="1">
+                    </div>
+                    <div class="form-group">
+                        <label>Students per Empty Bench</label>
+                        <input type="number" id="fillCount" value="1" min="1">
+                    </div>
+                </div>
+
+                <div class="toggle-row">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="allowSameExam" checked>
+                        <span class="toggle-track"></span>
+                    </label>
+                    <label for="allowSameExam">Allow same-exam students to sit together</label>
+                </div>
+                <div class="toggle-row">
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="allowFillSameExam">
+                        <span class="toggle-track"></span>
+                    </label>
+                    <label for="allowFillSameExam">Fill empty benches with same-exam students</label>
+                </div>
+
+                <div class="btn-row" style="margin-top:18px;">
+                    <button class="btn btn-primary" id="arrangeBtn" onclick="arrangeSeating()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                        Generate Seating
+                    </button>
+                    <button class="btn btn-ghost" onclick="generatePDF()">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        Download PDF
+                    </button>
+                </div>
+            </div>
+
+            <!-- empty state before arrangement -->
+            <div id="seatingEmptyState" class="seating-empty">
+                <div class="seating-empty-graphic">
+                    <svg width="28" height="28" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 6h16M4 10h16M4 14h16M4 18h16"/></svg>
+                </div>
+                <h3>No arrangement yet</h3>
+                <p>Adjust settings above and click <strong>Generate Seating</strong> to create the arrangement</p>
+            </div>
+
+            <div id="seatingResult"></div>
+        </div>
+
+    </div><!-- /content -->
+</div><!-- /main -->
+
+<!-- TOAST STACK -->
+<div id="toastStack"></div>
+
+<script src="/static/script.js"></script>
+</body>
+</html>
